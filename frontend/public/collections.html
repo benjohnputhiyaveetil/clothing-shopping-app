@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collections — Suthali Export</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=1.2">
+</head>
+
+<body>
+  <div id="header-placeholder"></div>
+
+  <div class="page-header">
+    <div class="container">
+      <span class="section-tag" style="color: var(--gold);">Our Catalog</span>
+      <h1>Handcrafted <em>Collections</em></h1>
+      <p class="section-desc" style="color: rgba(250,246,239,0.6); margin: 0 auto;">Discover our curated categories of premium Indian ethnic wear, exported worldwide.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="categories-grid" id="categories-grid">
+        <!-- Loaded via JS -->
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="/js/components.js?v=1.0"></script>
+  <script src="/js/script.js?v=1.2"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCategories();
+    });
+  </script>
+</body>
+
+</html>

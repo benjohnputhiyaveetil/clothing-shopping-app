@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop All — Suthali Export</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=1.2">
+</head>
+
+<body>
+  <div id="header-placeholder"></div>
+
+  <div class="page-header light">
+    <div class="container">
+      <span class="section-tag">Global Wholesale Catalog</span>
+      <h1>Full <em>Exquisite</em> Collection</h1>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="products-grid" id="products-grid">
+        <!-- Loaded via JS -->
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="/js/components.js?v=1.0"></script>
+  <script src="/js/script.js?v=1.2"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProducts(50);
+    });
+  </script>
+</body>
+
+</html>

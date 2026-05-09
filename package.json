@@ -1,0 +1,15 @@
+{
+  "name": "suthali-export",
+  "version": "1.0.0",
+  "description": "Suthali Export House Full-stack Application",
+  "scripts": {
+    "install-all": "npm install && cd backend && npm install",
+    "backend": "cd backend && npm run dev",
+    "frontend": "npx serve frontend/public -l 3000",
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "seed": "cd backend && npm run seed"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

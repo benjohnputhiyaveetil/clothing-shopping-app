@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Services — Suthali Export</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=1.2">
+  <style>
+    .page-header {
+      background: #F0E8D8;
+      padding: 120px 0 60px;
+      text-align: center;
+    }
+    .page-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 56px;
+      margin-bottom: 20px;
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      padding: 100px 0;
+    }
+    .service-card {
+      background: white;
+      padding: 48px 40px;
+      border: 1px solid var(--border);
+      transition: all 0.3s;
+      text-align: center;
+    }
+    .service-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+      border-color: var(--gold);
+    }
+    .service-icon {
+      font-size: 40px;
+      margin-bottom: 24px;
+      display: block;
+    }
+    .service-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      margin-bottom: 16px;
+      color: var(--deep);
+    }
+    .service-card p {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+    @media (max-width: 900px) {
+      .services-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 600px) {
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="header-placeholder"></div>
+
+  <div class="page-header">
+    <div class="container">
+      <span class="section-tag">Global Export Solutions</span>
+      <h1>Our <em>Services</em></h1>
+      <p class="section-desc" style="max-width: 600px; margin: 0 auto;">Comprehensive end-to-end solutions for international ethnic fashion retailers.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="services-grid">
+        <div class="service-card">
+          <span class="service-icon">📦</span>
+          <h3>Wholesale Orders</h3>
+          <p>Bulk procurement solutions with competitive pricing for retailers and boutiques worldwide.</p>
+        </div>
+        <div class="service-card">
+          <span class="service-icon">🏷️</span>
+          <h3>Private Label</h3>
+          <p>Launch your own brand with our manufacturing excellence. Custom labeling and branding options available.</p>
+        </div>
+        <div class="service-card">
+          <span class="service-icon">🧵</span>
+          <h3>Custom Embroidery</h3>
+          <p>Exquisite hand and machine embroidery services to bring your unique designs to life.</p>
+        </div>
+        <div class="service-card">
+          <span class="service-icon">🏢</span>
+          <h3>OEM / ODM</h3>
+          <p>Complete design-to-delivery manufacturing partnerships for large-scale fashion houses.</p>
+        </div>
+        <div class="service-card">
+          <span class="service-icon">✈️</span>
+          <h3>Drop Shipping</h3>
+          <p>Reliable drop shipping services directly to your customers in 40+ countries.</p>
+        </div>
+        <div class="service-card">
+          <span class="service-icon">🌍</span>
+          <h3>Global Logistics</h3>
+          <p>Seamless door-to-door delivery with transparent tracking and customs clearance support.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="/js/components.js?v=1.0"></script>
+  <script src="/js/script.js?v=1.2"></script>
+</body>
+
+</html>

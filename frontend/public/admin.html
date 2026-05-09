@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Suthali Export</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#B8860B;--gold-l:#D4A017;--gold-p:#F5E6C0;--cream:#FAF6EF;--deep:#1A1208;--char:#2E2416;--muted:#7A6A50;--bdr:rgba(184,134,11,0.18);--sidebar:#111008;--success:#2ecc71;--danger:#e74c3c;--warn:#f39c12;--info:#3498db;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:#F5EFE4;color:var(--char);display:flex;min-height:100vh;overflow-x:hidden;}
+a{text-decoration:none;color:inherit;}
+
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--sidebar);min-height:100vh;display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;transition:transform .3s;}
+.sidebar-logo{padding:24px 22px 18px;border-bottom:.5px solid rgba(184,134,11,.12);}
+.sidebar-logo .lm{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--gold-p);letter-spacing:2px;display:block;}
+.sidebar-logo .ls{font-size:9px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;}
+.sidebar-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(250,246,239,.28);padding:18px 22px 8px;}
+.sidebar-nav{list-style:none;flex:1;}
+.sidebar-nav li a{display:flex;align-items:center;gap:11px;padding:11px 22px;color:rgba(250,246,239,.52);font-size:13.5px;transition:all .2s;}
+.sidebar-nav li a:hover,.sidebar-nav li a.active{color:var(--gold-p);background:rgba(184,134,11,.08);}
+.sidebar-nav li a.active{border-left:2px solid var(--gold);}
+.sidebar-nav li a .ico{font-size:15px;width:18px;text-align:center;}
+.sidebar-footer{padding:18px 22px;border-top:.5px solid rgba(184,134,11,.1);}
+.admin-tag{font-size:12px;color:rgba(250,246,239,.4);}
+.admin-name{font-size:14px;color:var(--gold-p);font-weight:500;margin-bottom:10px;}
+.btn-logout{width:100%;background:rgba(231,76,60,.15);border:.5px solid rgba(231,76,60,.3);color:#ff9f9f;padding:9px;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.btn-logout:hover{background:rgba(231,76,60,.25);}
+
+/* MAIN */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:white;border-bottom:.5px solid var(--bdr);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;color:var(--deep);}
+.topbar-right{display:flex;gap:12px;align-items:center;}
+.badge-notif{background:var(--danger);color:white;font-size:11px;padding:2px 7px;border-radius:10px;font-weight:500;}
+.content{padding:28px 32px;flex:1;}
+
+/* CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:28px;}
+.stat-card{background:white;border:.5px solid var(--bdr);padding:22px 24px;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;}
+.stat-card.gold::before{background:var(--gold);}
+.stat-card.green::before{background:var(--success);}
+.stat-card.blue::before{background:var(--info);}
+.stat-card.red::before{background:var(--danger);}
+.stat-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;color:var(--deep);line-height:1;}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* TABLE */
+.card{background:white;border:.5px solid var(--bdr);margin-bottom:24px;}
+.card-header{padding:18px 24px;border-bottom:.5px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--deep);}
+.card-body{padding:0;}
+table{width:100%;min-width:900px;border-collapse:collapse;font-size:13px;table-layout:auto;}
+.table-responsive{width:100%;overflow-x:auto;display:block;position:relative;-webkit-overflow-scrolling:touch;margin-bottom:20px;border:1px solid var(--bdr);background:#fff;border-radius:4px;}
+.table-responsive::-webkit-scrollbar{height:8px;}
+.table-responsive::-webkit-scrollbar-thumb{background:var(--gold);border-radius:4px;}
+.table-responsive::-webkit-scrollbar-track{background:var(--gold-p);}
+th,td{padding:14px 18px;text-align:left;vertical-align:middle;}
+th{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);background:#FAF6EF;font-weight:600;border-bottom:.5px solid var(--bdr);white-space:nowrap;}
+td{border-bottom:.5px solid rgba(184,134,11,.08);}
+.td-text{min-width:300px;white-space:normal;line-height:1.6;font-size:13px;}
+.td-status{width:120px;white-space:nowrap;}
+.td-actions{width:150px;white-space:nowrap;}
+.action-btns{display:flex;gap:8px;flex-wrap:nowrap;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#FDFAF4;}
+.prod-thumb{width:42px;height:42px;object-fit:cover;background:#E8DFD0;}
+.badge{display:inline-block;padding:3px 9px;font-size:10.5px;letter-spacing:.5px;font-weight:500;border-radius:2px;}
+.badge.new{background:rgba(184,134,11,.12);color:var(--gold);}
+.badge.active{background:rgba(46,204,113,.12);color:#27ae60;}
+.badge.inactive{background:rgba(231,76,60,.12);color:var(--danger);}
+.badge.trending{background:rgba(52,152,219,.12);color:var(--info);}
+.badge.enq-new{background:rgba(231,76,60,.12);color:var(--danger);}
+.badge.contacted{background:rgba(243,156,18,.12);color:var(--warn);}
+.badge.converted{background:rgba(46,204,113,.12);color:#27ae60;}
+.action-btns{display:flex;gap:6px;}
+.btn-sm{padding:5px 12px;border:none;cursor:pointer;font-size:11px;letter-spacing:.5px;text-transform:uppercase;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.btn-edit{background:rgba(52,152,219,.1);color:var(--info);border:.5px solid rgba(52,152,219,.25);}
+.btn-edit:hover{background:rgba(52,152,219,.2);}
+.btn-del{background:rgba(231,76,60,.1);color:var(--danger);border:.5px solid rgba(231,76,60,.25);}
+.btn-del:hover{background:rgba(231,76,60,.2);}
+.btn-view{background:rgba(184,134,11,.1);color:var(--gold);border:.5px solid rgba(184,134,11,.25);}
+.btn-view:hover{background:rgba(184,134,11,.2);}
+
+/* FORM MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:white;width:640px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.2);}
+.modal-header{padding:20px 24px;border-bottom:.5px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;z-index:1;}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--deep);}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1;}
+.modal-body{padding:24px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:.5px solid var(--bdr);background:var(--cream);color:var(--char);padding:10px 13px;font-size:13.5px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:rgba(184,134,11,.5);}
+.form-group textarea{min-height:80px;resize:vertical;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.modal-footer{padding:16px 24px;border-top:.5px solid var(--bdr);display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:white;}
+.btn-cancel{padding:10px 20px;background:white;border:.5px solid var(--bdr);color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-save{padding:10px 24px;background:var(--gold);color:var(--deep);border:none;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;transition:background .2s;}
+.btn-save:hover{background:var(--gold-l);}
+
+/* SEARCH / FILTER BAR */
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap;}
+.search-input{flex:1;min-width:200px;border:.5px solid var(--bdr);background:white;color:var(--char);padding:9px 14px;font-size:13.5px;font-family:'DM Sans',sans-serif;outline:none;}
+.search-input:focus{border-color:rgba(184,134,11,.4);}
+.filter-sel{border:.5px solid var(--bdr);background:white;color:var(--char);padding:9px 14px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;cursor:pointer;}
+.btn-add{background:var(--deep);color:var(--gold-p);border:none;padding:9px 20px;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s;white-space:nowrap;}
+.btn-add:hover{background:var(--gold);}
+
+/* LOGIN */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--deep);width:100%;}
+.login-box{background:white;width:420px;padding:48px 40px;box-shadow:0 24px 80px rgba(0,0,0,.3);}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-logo .lm{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--deep);letter-spacing:3px;display:block;}
+.login-logo .ls{font-size:9px;letter-spacing:4px;color:var(--gold);}
+.login-subtitle{text-align:center;font-size:13px;color:var(--muted);margin-bottom:28px;}
+.login-form .form-group{margin-bottom:16px;}
+.login-form label{display:block;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.login-form input{width:100%;border:.5px solid var(--bdr);background:var(--cream);color:var(--char);padding:12px 14px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
+.login-form input:focus{border-color:rgba(184,134,11,.5);}
+.btn-login{width:100%;background:var(--gold);color:var(--deep);border:none;padding:14px;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;margin-top:8px;transition:background .2s;}
+.btn-login:hover{background:var(--gold-l);}
+.login-err{color:#e74c3c;font-size:13px;margin-top:12px;text-align:center;display:none;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--deep);color:var(--gold-p);padding:13px 20px;font-size:13px;border-left:3px solid var(--gold);z-index:9999;transform:translateX(120%);transition:transform .3s;max-width:300px;}
+.toast.show{transform:translateX(0);}
+
+/* SECTION PAGES */
+.page-section{display:none;}
+.page-section.active{display:block;}
+
+/* TABS */
+.enq-status-tabs{display:flex;gap:4px;margin-bottom:18px;}
+.etab{padding:7px 16px;border:.5px solid var(--bdr);background:white;font-size:12px;letter-spacing:.5px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--muted);transition:all .2s;}
+.etab.active{background:var(--deep);color:var(--gold-p);border-color:var(--deep);}
+
+@media(max-width:900px){
+  body{overflow-x:hidden;}
+  .sidebar{transform:translateX(-100%);box-shadow:20px 0 50px rgba(0,0,0,0.2);}
+  .sidebar.open{transform:translateX(0);width:260px;}
+  .main{margin-left:0 !important; width:100% !important; max-width:100vw !important; overflow-x:hidden;}
+  .menu-toggle{display:block !important; margin-right: 15px;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .topbar{padding:0 20px;}
+  .content{padding:20px;}
+}
+
+@media(max-width:640px){
+  .stats-grid{grid-template-columns:1fr;}
+  .login-box{width:95%;padding:32px 20px;}
+  .page-title{font-size:18px;}
+  .card-header{flex-direction:column;align-items:flex-start;gap:12px;padding:15px 20px;}
+  .toolbar{flex-direction:column;align-items:stretch;}
+  .btn-add{width:100%;}
+  .search-input{width:100%;}
+}
+
+/* FOOTER */
+footer {
+  background: #0F0B05;
+  padding: 64px 0 32px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 56px;
+  margin-bottom: 48px;
+}
+
+.footer-brand .logo-main {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  color: var(--gold-p);
+  margin-bottom: 4px;
+}
+
+.footer-brand .logo-sub {
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 20px;
+}
+
+.footer-brand p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(250, 246, 239, 0.4);
+  max-width: 280px;
+  margin-bottom: 24px;
+}
+
+.social-links {
+  display: flex;
+  gap: 10px;
+}
+
+.social-link {
+  width: 36px;
+  height: 36px;
+  border: 0.5px solid rgba(184, 134, 11, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(250, 246, 239, 0.5);
+  text-decoration: none;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.social-link:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.footer-col h4 {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+
+.footer-col ul {
+  list-style: none;
+}
+
+.footer-col ul li {
+  margin-bottom: 10px;
+}
+
+.footer-col ul li a {
+  font-size: 13px;
+  color: rgba(250, 246, 239, 0.4);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-col ul li a:hover {
+  color: var(--gold-p);
+}
+
+.footer-bottom {
+  border-top: 0.5px solid rgba(184, 134, 11, 0.1);
+  padding-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-bottom p {
+  font-size: 12px;
+  color: rgba(250, 246, 239, 0.25);
+}
+
+.footer-bottom a {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+@media (max-width: 1024px) {
+  .footer-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-page" style="display:flex;width:100%;">
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-logo">
+        <span class="lm">Suthali</span>
+        <span class="ls">Admin Panel</span>
+      </div>
+      <p class="login-subtitle">Sign in to manage your export website</p>
+      <div class="login-form">
+        <div class="form-group"><label>Email Address</label><input type="email" id="l-email" placeholder="admin@suthaliexport.com" value="admin@suthaliexport.com"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••" value="Admin@1234"></div>
+        <button class="btn-login" onclick="doLogin()">Sign In →</button>
+        <p class="login-err" id="login-err">Invalid credentials. Please try again.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel" style="display:none;width:100%;display:none;">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="lm">Suthali</span>
+      <span class="ls">Admin Panel</span>
+    </div>
+    <div class="sidebar-label">Navigation</div>
+    <ul class="sidebar-nav">
+      <li><a href="#" class="active" onclick="showPage('dashboard',this)"><span class="ico">📊</span> Dashboard</a></li>
+      <li><a href="#" onclick="showPage('categories',this)"><span class="ico">🗂</span> Categories</a></li>
+      <li><a href="#" onclick="showPage('products',this)"><span class="ico">👗</span> Products</a></li>
+      <li><a href="#" onclick="showPage('enquiries',this)"><span class="ico">📩</span> Enquiries <span class="badge-notif" id="enq-badge">0</span></a></li>
+      <li><a href="#" onclick="showPage('testimonials',this)"><span class="ico">⭐</span> Testimonials</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="admin-tag">Signed in as</div>
+      <div class="admin-name" id="admin-name-display">Admin</div>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:15px;">
+        <div class="menu-toggle" id="admin-menu-toggle" onclick="toggleAdminSidebar()" style="display:none;cursor:pointer;font-size:20px;">☰</div>
+        <h1 class="page-title" id="topbar-title">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <a href="/index.html" target="_blank" style="font-size:12px;color:var(--muted);letter-spacing:.5px;">View Website ↗</a>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page-section active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card gold"><div class="stat-label">Total Products</div><div class="stat-num" id="s-products">—</div><div class="stat-sub">Active listings</div></div>
+          <div class="stat-card green"><div class="stat-label">Total Enquiries</div><div class="stat-num" id="s-enquiries">—</div><div class="stat-sub">All time</div></div>
+          <div class="stat-card red"><div class="stat-label">New Enquiries</div><div class="stat-num" id="s-new">—</div><div class="stat-sub">Awaiting response</div></div>
+          <div class="stat-card blue"><div class="stat-label">Featured Products</div><div class="stat-num" id="s-featured">—</div><div class="stat-sub">On homepage</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Enquiries</span></div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Category</th><th>Country</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody id="recent-enq-tbody"><tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted);">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="page-section" id="page-products">
+        <div class="toolbar">
+          <input class="search-input" type="text" placeholder="Search products…" oninput="searchProducts(this.value)">
+          <select class="filter-sel" onchange="loadAdminProducts(this.value)">
+            <option value="">All Categories</option>
+            <option value="sarees">Sarees</option>
+            <option value="kurtis">Kurtis</option>
+            <option value="lehenga">Lehenga</option>
+            <option value="suits">Suits</option>
+            <option value="gowns">Gowns</option>
+            <option value="mens">Men's</option>
+          </select>
+          <button class="btn-add" onclick="openProductModal()">+ Add Product</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">All Products</span><span id="prod-count" style="font-size:13px;color:var(--muted);"></span></div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price (USD)</th><th>MOQ</th><th>Stock</th><th>Badge</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="prod-tbody"><tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted);">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ENQUIRIES -->
+      <div class="page-section" id="page-enquiries">
+        <div class="enq-status-tabs">
+          <button class="etab active" onclick="filterEnquiries('',this)">All</button>
+          <button class="etab" onclick="filterEnquiries('new',this)">New</button>
+          <button class="etab" onclick="filterEnquiries('contacted',this)">Contacted</button>
+          <button class="etab" onclick="filterEnquiries('converted',this)">Converted</button>
+          <button class="etab" onclick="filterEnquiries('closed',this)">Closed</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Enquiries</span><span id="enq-count" style="font-size:13px;color:var(--muted);"></span></div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Country</th><th>Category</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+                <tbody id="enq-tbody"><tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted);">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CATEGORIES -->
+      <div class="page-section" id="page-categories">
+        <div class="toolbar">
+          <button class="btn-add" onclick="openCatModal()">+ Add Category</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Categories</span></div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Image</th><th>Name</th><th>Slug</th><th>Subcategories</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="cat-tbody"><tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted);">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TESTIMONIALS -->
+      <div class="page-section" id="page-testimonials">
+        <div class="toolbar">
+          <button class="btn-add" onclick="openTestiModal()">+ Add Testimonial</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Testimonials</span></div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Name</th><th>Country</th><th>Rating</th><th>Preview</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="testi-tbody"><tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted);">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+    <!-- Footer -->
+    <div id="footer-placeholder"></div>
+  </div><!-- /main -->
+</div><!-- /admin-panel -->
+
+<script src="/js/components.js?v=1.0"></script>
+
+<!-- MODALS -->
+
+<!-- Product Modal -->
+<div class="modal-overlay" id="prod-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="prod-modal-title">Add Product</span>
+      <button class="modal-close" onclick="closeModal('prod-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="pm-id">
+      <div class="form-row">
+        <div class="form-group"><label>Product Name *</label><input type="text" id="pm-name" placeholder="e.g. Banarasi Silk Saree"></div>
+        <div class="form-group"><label>Category *</label>
+          <select id="pm-cat">
+            <option value="sarees">Sarees</option><option value="kurtis">Kurtis</option>
+            <option value="lehenga">Lehenga</option><option value="suits">Suits</option>
+            <option value="gowns">Gowns</option><option value="mens">Men's</option>
+            <option value="nightwear">Night Wear</option><option value="dupatta">Dupatta</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Description</label><textarea id="pm-desc" placeholder="Describe the product…"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Price (₹) *</label><input type="number" id="pm-price" placeholder="1499"></div>
+        <div class="form-group"><label>Price (USD)</label><input type="number" id="pm-usd" placeholder="18.00" step="0.01"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>MOQ (pieces)</label><input type="number" id="pm-moq" placeholder="10" value="10"></div>
+        <div class="form-group"><label>Stock Quantity</label><input type="number" id="pm-stock" placeholder="100"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Fabric</label><input type="text" id="pm-fabric" placeholder="e.g. Pure Silk"></div>
+        <div class="form-group"><label>Badge</label>
+          <select id="pm-badge"><option value="">None</option><option value="New">New</option><option value="Trending">Trending</option><option value="Best Seller">Best Seller</option><option value="Export Pack">Export Pack</option><option value="Sale">Sale</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Image URLs (one per line)</label>
+          <div style="display:flex;gap:5px;margin-bottom:8px;">
+            <button class="btn-sm btn-view" onclick="document.getElementById('pm-file').click()" style="flex:1;padding:8px;">📁 Browse Local Image</button>
+            <input type="file" id="pm-file" style="display:none" onchange="handleFileUpload(this)">
+          </div>
+          <textarea id="pm-images" placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg" style="min-height:70px;"></textarea>
+        </div>
+        <div class="form-group"><label>Tags (comma separated)</label><input type="text" id="pm-tags" placeholder="silk, wedding, zari"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Featured on Homepage</label>
+          <select id="pm-featured"><option value="false">No</option><option value="true">Yes</option></select>
+        </div>
+        <div class="form-group"><label>Status</label>
+          <select id="pm-active"><option value="true">Active</option><option value="false">Inactive</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('prod-modal')">Cancel</button>
+      <button class="btn-save" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- Enquiry View Modal -->
+<div class="modal-overlay" id="enq-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Enquiry Details</span>
+      <button class="modal-close" onclick="closeModal('enq-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="enq-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('enq-modal')">Close</button>
+      <button class="btn-save" id="enq-save-btn" onclick="saveEnqStatus()">Update Status</button>
+    </div>
+  </div>
+</div>
+
+<!-- Category Modal -->
+<div class="modal-overlay" id="cat-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="cat-modal-title">Add Category</span>
+      <button class="modal-close" onclick="closeModal('cat-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cm-id">
+      <div class="form-row">
+        <div class="form-group"><label>Name *</label><input type="text" id="cm-name" placeholder="e.g. Sarees"></div>
+        <div class="form-group"><label>Slug *</label><input type="text" id="cm-slug" placeholder="e.g. sarees"></div>
+      </div>
+      <div class="form-group">
+        <label>Image URL</label>
+        <div style="display:flex;gap:5px;margin-bottom:8px;">
+          <button class="btn-sm btn-view" onclick="document.getElementById('cm-file').click()" style="flex:1;padding:8px;">📁 Browse Local Image</button>
+          <input type="file" id="cm-file" style="display:none" onchange="handleFileUpload(this, 'cm-image')">
+        </div>
+        <input type="text" id="cm-image" placeholder="https://…">
+      </div>
+      <div class="form-group"><label>Description</label><textarea id="cm-desc" placeholder="Short description…"></textarea></div>
+      <div class="form-group"><label>Subcategories (comma separated)</label><input type="text" id="cm-subs" placeholder="Silk Sarees, Cotton Sarees, Georgette Sarees"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('cat-modal')">Cancel</button>
+      <button class="btn-save" onclick="saveCat()">Save Category</button>
+    </div>
+  </div>
+</div>
+
+<!-- Testimonial Modal -->
+<div class="modal-overlay" id="testi-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="testi-modal-title">Add Testimonial</span>
+      <button class="modal-close" onclick="closeModal('testi-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="tm-id">
+      <div class="form-row">
+        <div class="form-group"><label>Name *</label><input type="text" id="tm-name" placeholder="e.g. Priya Sharma"></div>
+        <div class="form-group"><label>Country</label><input type="text" id="tm-country" placeholder="e.g. London, UK"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Country Flag (emoji)</label><input type="text" id="tm-flag" placeholder="🇬🇧"></div>
+        <div class="form-group"><label>Rating (1–5)</label><input type="number" id="tm-rating" placeholder="5" min="1" max="5" value="5"></div>
+      </div>
+      <div class="form-group"><label>Testimonial Text *</label><textarea id="tm-text" placeholder="Write the testimonial here…" style="min-height:100px;"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('testi-modal')">Cancel</button>
+      <button class="btn-save" onclick="saveTesti()">Save Testimonial</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:5001/api';
+let token = localStorage.getItem('suthali_token');
+let currentEnqId = null;
+
+// ── AUTH ──
+async function doLogin() {
+  const email = document.getElementById('l-email').value;
+  const pass = document.getElementById('l-pass').value;
+  const errEl = document.getElementById('login-err');
+  errEl.style.display = 'none';
+  try {
+    const res = await fetch(`${API}/auth/login`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password: pass })
+    });
+    const json = await res.json();
+    if (json.success) {
+      token = json.token;
+      localStorage.setItem('suthali_token', token);
+      document.getElementById('admin-name-display').textContent = json.admin.name;
+      document.getElementById('login-page').style.display = 'none';
+      document.getElementById('admin-panel').style.display = 'flex';
+      initAdmin();
+    } else {
+      errEl.style.display = 'block';
+    }
+  } catch(e) {
+    errEl.style.display = 'block';
+    errEl.textContent = 'Cannot connect to server. Please start the backend.';
+  }
+}
+
+function logout() {
+  localStorage.removeItem('suthali_token');
+  token = null;
+  document.getElementById('admin-panel').style.display = 'none';
+  document.getElementById('login-page').style.display = 'flex';
+}
+
+function authHeaders() {
+  return { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}` };
+}
+
+// ── CHECK TOKEN ON LOAD ──
+window.addEventListener('DOMContentLoaded', async () => {
+  if (token) {
+    try {
+      const res = await fetch(`${API}/auth/me`, { headers: authHeaders() });
+      const json = await res.json();
+      if (json.success) {
+        document.getElementById('admin-name-display').textContent = json.admin.name;
+        document.getElementById('login-page').style.display = 'none';
+        document.getElementById('admin-panel').style.display = 'flex';
+        initAdmin();
+        return;
+      }
+    } catch(e) {}
+  }
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('admin-panel').style.display = 'none';
+});
+
+// ── INIT ──
+function initAdmin() {
+  loadStats();
+  loadAdminProducts();
+  loadAdminEnquiries();
+  loadAdminCats();
+  loadAdminTestis();
+}
+
+// ── NAVIGATION ──
+function toggleAdminSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function showPage(name, el) {
+  document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = { dashboard:'Dashboard', products:'Products', enquiries:'Enquiries', categories:'Categories', testimonials:'Testimonials' };
+  document.getElementById('topbar-title').textContent = titles[name] || name;
+  
+  // Close sidebar on mobile after selection
+  if (window.innerWidth <= 900) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+async function handleFileUpload(input, targetId = 'pm-images') {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const formData = new FormData();
+  formData.append('image', file);
+
+  showToast('Uploading image...');
+  try {
+    const res = await fetch(`${API}/upload`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` },
+      body: formData
+    });
+    const json = await res.json();
+    if (json.success) {
+      showToast('✓ Image uploaded successfully');
+      const target = document.getElementById(targetId);
+      if (target.tagName === 'TEXTAREA') {
+        const currentVal = target.value.trim();
+        target.value = currentVal ? `${currentVal}\n${json.url}` : json.url;
+      } else {
+        target.value = json.url;
+      }
+    } else {
+      showToast('Error: ' + json.message);
+    }
+  } catch (e) {
+    showToast('Upload failed. Check console.');
+    console.error(e);
+  } finally {
+    input.value = ''; // Reset input
+  }
+}
+
+// ── MODALS ──
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── STATS ──
+async function loadStats() {
+  try {
+    const res = await fetch(`${API}/stats`, { headers: authHeaders() });
+    const json = await res.json();
+    if (json.success) {
+      const d = json.data;
+      document.getElementById('s-products').textContent = d.totalProducts;
+      document.getElementById('s-enquiries').textContent = d.totalEnquiries;
+      document.getElementById('s-new').textContent = d.newEnquiries;
+      document.getElementById('s-featured').textContent = d.featuredProducts;
+      document.getElementById('enq-badge').textContent = d.newEnquiries;
+      const tbody = document.getElementById('recent-enq-tbody');
+      if (d.recentEnquiries && d.recentEnquiries.length) {
+        tbody.innerHTML = d.recentEnquiries.map(e => `
+          <tr>
+            <td class="td-text"><strong>${e.firstName} ${e.lastName || ''}</strong></td>
+            <td>${e.email}</td>
+            <td>${e.category || '—'}</td>
+            <td>${e.country || '—'}</td>
+            <td class="td-status"><span class="badge ${e.status}">${e.status}</span></td>
+            <td>${new Date(e.createdAt).toLocaleDateString()}</td>
+          </tr>`).join('');
+      } else {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted);">No recent enquiries found.</td></tr>';
+      }
+    }
+  } catch(e) {
+    document.getElementById('s-products').textContent = '—';
+  }
+}
+
+// ── PRODUCTS ──
+let allAdminProds = [];
+async function loadAdminProducts(cat = '') {
+  const params = new URLSearchParams({ limit: 50 });
+  if (cat) params.set('category', cat);
+  try {
+    const res = await fetch(`${API}/products?${params}`, { headers: authHeaders() });
+    const json = await res.json();
+    if (json.success) {
+      allAdminProds = json.data;
+      renderAdminProducts(json.data);
+    }
+  } catch(e) { showToast('Failed to load products'); }
+}
+
+function renderAdminProducts(prods) {
+  document.getElementById('prod-count').textContent = `${prods.length} products`;
+  const tbody = document.getElementById('prod-tbody');
+  if (!prods.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--muted);">No products found.</td></tr>'; return; }
+  tbody.innerHTML = prods.map(p => {
+    const img = p.images && p.images[0] ? p.images[0] : '';
+    const src = img.startsWith('http') ? img : `http://localhost:5001${img}`;
+    return `<tr>
+      <td style="width:80px;">${img ? `<img class="prod-thumb" src="${src}" style="cursor:pointer;" onclick="window.open('${src}', '_blank')" title="View Image" onerror="this.style.display='none'">` : '<div class="prod-thumb" style="background:#E8DFD0;display:flex;align-items:center;justify-content:center;font-size:18px;">👗</div>'}</td>
+      <td class="td-text"><strong>${p.name}</strong><br><span style="font-size:12px;color:var(--muted);">${p.fabric || ''}</span></td>
+      <td>${p.category}</td>
+      <td>$${p.priceUSD || '—'}</td>
+      <td>${p.moq}</td>
+      <td><span style="font-weight:600; color:${p.stock > 0 ? '#28a745' : '#d9534f'}">${p.stock || 0}</span></td>
+      <td>${p.badge ? `<span class="badge new">${p.badge}</span>` : '—'}</td>
+      <td class="td-status"><span class="badge ${p.isActive ? 'active' : 'inactive'}">${p.isActive ? 'Active' : 'Inactive'}</span></td>
+      <td class="td-actions"><div class="action-btns">
+        <button class="btn-sm btn-edit" onclick="editProduct('${p._id}')">Edit</button>
+        <button class="btn-sm btn-del" onclick="deleteProduct('${p._id}','${p.name.replace(/'/g,"\\'")}')">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function searchProducts(q) {
+  const filtered = allAdminProds.filter(p => p.name.toLowerCase().includes(q.toLowerCase()) || (p.category||'').includes(q.toLowerCase()));
+  renderAdminProducts(filtered);
+}
+
+function openProductModal(prod = null) {
+  document.getElementById('prod-modal-title').textContent = prod ? 'Edit Product' : 'Add Product';
+  document.getElementById('pm-id').value = prod ? prod._id : '';
+  document.getElementById('pm-name').value = prod ? prod.name : '';
+  document.getElementById('pm-cat').value = prod ? prod.category : 'sarees';
+  document.getElementById('pm-desc').value = prod ? prod.description || '' : '';
+  document.getElementById('pm-price').value = prod ? prod.price : '';
+  document.getElementById('pm-usd').value = prod ? prod.priceUSD || '' : '';
+  document.getElementById('pm-moq').value = prod ? prod.moq : 10;
+  document.getElementById('pm-stock').value = (prod && prod.stock !== undefined) ? prod.stock : 100;
+  document.getElementById('pm-fabric').value = prod ? prod.fabric || '' : '';
+  document.getElementById('pm-badge').value = prod ? prod.badge || '' : '';
+  document.getElementById('pm-images').value = prod ? (prod.images || []).join('\n') : '';
+  document.getElementById('pm-tags').value = prod ? (prod.tags || []).join(', ') : '';
+  document.getElementById('pm-featured').value = prod ? String(prod.isFeatured) : 'false';
+  document.getElementById('pm-active').value = prod ? String(prod.isActive) : 'true';
+  openModal('prod-modal');
+}
+
+function editProduct(id) {
+  const prod = allAdminProds.find(p => p._id === id);
+  if (prod) openProductModal(prod);
+}
+
+async function saveProduct() {
+  const id = document.getElementById('pm-id').value;
+  const data = {
+    name: document.getElementById('pm-name').value,
+    category: document.getElementById('pm-cat').value,
+    description: document.getElementById('pm-desc').value,
+    price: Number(document.getElementById('pm-price').value),
+    priceUSD: Number(document.getElementById('pm-usd').value) || undefined,
+    moq: Number(document.getElementById('pm-moq').value) || 10,
+    stock: Number(document.getElementById('pm-stock').value) || 0,
+    fabric: document.getElementById('pm-fabric').value,
+    badge: document.getElementById('pm-badge').value,
+    images: document.getElementById('pm-images').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    tags: document.getElementById('pm-tags').value.split(',').map(s=>s.trim()).filter(Boolean),
+    isFeatured: document.getElementById('pm-featured').value === 'true',
+    isActive: document.getElementById('pm-active').value === 'true',
+  };
+  if (!data.name || !data.price) { showToast('⚠ Name and price are required'); return; }
+  try {
+    const url = id ? `${API}/products/${id}` : `${API}/products`;
+    const method = id ? 'PUT' : 'POST';
+    const res = await fetch(url, { method, headers: authHeaders(), body: JSON.stringify(data) });
+    const json = await res.json();
+    if (json.success) {
+      showToast(id ? '✓ Product updated' : '✓ Product added');
+      closeModal('prod-modal');
+      loadAdminProducts();
+      loadStats();
+    } else { showToast('Error: ' + json.message); }
+  } catch(e) { showToast('Failed to save product'); }
+}
+
+async function deleteProduct(id, name) {
+  if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+  try {
+    const res = await fetch(`${API}/products/${id}`, { method:'DELETE', headers: authHeaders() });
+    const json = await res.json();
+    if (json.success) { showToast('✓ Product deleted'); loadAdminProducts(); loadStats(); }
+    else showToast('Error: ' + json.message);
+  } catch(e) { showToast('Failed to delete'); }
+}
+
+// ── ENQUIRIES ──
+async function loadAdminEnquiries(status = '') {
+  const params = new URLSearchParams({ limit: 50 });
+  if (status) params.set('status', status);
+  try {
+    const res = await fetch(`${API}/enquiries?${params}`, { headers: authHeaders() });
+    const json = await res.json();
+    if (json.success) renderAdminEnquiries(json.data);
+  } catch(e) { showToast('Failed to load enquiries'); }
+}
+
+function renderAdminEnquiries(enqs) {
+  document.getElementById('enq-count').textContent = `${enqs.length} enquiries`;
+  const tbody = document.getElementById('enq-tbody');
+  if (!enqs.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted);">No enquiries found.</td></tr>'; return; }
+  tbody.innerHTML = enqs.map(e => `<tr>
+    <td class="td-text"><strong>${e.firstName} ${e.lastName||''}</strong></td>
+    <td>${e.email}</td>
+    <td>${e.phone||'—'}</td>
+    <td>${e.country||'—'}</td>
+    <td>${e.category||'—'}</td>
+    <td class="td-status"><span class="badge enq-${e.status}">${e.status}</span></td>
+    <td>${new Date(e.createdAt).toLocaleDateString()}</td>
+    <td class="td-actions"><div class="action-btns">
+      <button class="btn-sm btn-view" onclick="viewEnquiry(${JSON.stringify(e).replace(/"/g,'&quot;')})">View</button>
+      <button class="btn-sm btn-del" onclick="deleteEnq('${e._id}')">Delete</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function filterEnquiries(status, btn) {
+  document.querySelectorAll('.etab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadAdminEnquiries(status);
+}
+
+function viewEnquiry(enq) {
+  currentEnqId = enq._id;
+  document.getElementById('enq-modal-body').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+      <div><label style="font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);">Name</label><p style="margin-top:4px;font-size:15px;">${enq.firstName} ${enq.lastName||''}</p></div>
+      <div><label style="font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);">Email</label><p style="margin-top:4px;font-size:15px;"><a href="mailto:${enq.email}" style="color:var(--gold);">${enq.email}</a></p></div>
+      <div><label style="font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);">Phone</label><p style="margin-top:4px;">${enq.phone||'—'}</p></div>
+      <div><label style="font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);">Country</label><p style="margin-top:4px;">${enq.country||'—'}</p></div>
+      <div><label style="font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);">Category</label><p style="margin-top:4px;">${enq.category||'—'}</p></div>
+      <div><label style="font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);">Date</label><p style="margin-top:4px;">${new Date(enq.createdAt).toLocaleString()}</p></div>
+    </div>
+    <div style="margin-bottom:18px;">
+      <label style="font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);">Message</label>
+      <p style="margin-top:6px;padding:14px;background:var(--cream);border:.5px solid var(--bdr);font-size:14px;line-height:1.7;">${enq.message}</p>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Update Status</label>
+        <select id="enq-status-sel">
+          <option value="new" ${enq.status==='new'?'selected':''}>New</option>
+          <option value="contacted" ${enq.status==='contacted'?'selected':''}>Contacted</option>
+          <option value="converted" ${enq.status==='converted'?'selected':''}>Converted</option>
+          <option value="closed" ${enq.status==='closed'?'selected':''}>Closed</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Internal Notes</label><input type="text" id="enq-notes" value="${enq.notes||''}" placeholder="Add notes…"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <a href="mailto:${enq.email}" class="btn-sm btn-edit" style="padding:8px 14px;">Send Email</a>
+      ${enq.phone ? `<a href="https://wa.me/${enq.phone.replace(/[^0-9]/g,'')}" target="_blank" class="btn-sm btn-view" style="padding:8px 14px;">WhatsApp</a>` : ''}
+    </div>`;
+  openModal('enq-modal');
+}
+
+async function saveEnqStatus() {
+  const status = document.getElementById('enq-status-sel').value;
+  const notes = document.getElementById('enq-notes').value;
+  try {
+    const res = await fetch(`${API}/enquiries/${currentEnqId}/status`, {
+      method:'PATCH', headers: authHeaders(),
+      body: JSON.stringify({ status, notes })
+    });
+    const json = await res.json();
+    if (json.success) { showToast('✓ Status updated'); closeModal('enq-modal'); loadAdminEnquiries(); loadStats(); }
+    else showToast('Error: ' + json.message);
+  } catch(e) { showToast('Failed to update'); }
+}
+
+async function deleteEnq(id) {
+  if (!confirm('Delete this enquiry?')) return;
+  try {
+    const res = await fetch(`${API}/enquiries/${id}`, { method:'DELETE', headers: authHeaders() });
+    const json = await res.json();
+    if (json.success) { showToast('✓ Deleted'); loadAdminEnquiries(); loadStats(); }
+  } catch(e) { showToast('Failed to delete'); }
+}
+
+// ── CATEGORIES ──
+async function loadAdminCats() {
+  try {
+    const res = await fetch(`${API}/categories?all=true`);
+    const json = await res.json();
+    if (json.success) {
+      const tbody = document.getElementById('cat-tbody');
+      tbody.innerHTML = json.data.map(c => `<tr>
+        <td>${c.image ? `<img class="prod-thumb" src="${c.image}" style="cursor:pointer;" onclick="window.open('${c.image}', '_blank')" title="View Image" onerror="this.style.display='none'">` : '—'}</td>
+        <td><strong>${c.name}</strong></td>
+        <td style="font-size:12px;color:var(--muted);">${c.slug}</td>
+        <td style="font-size:12px;">${(c.subcategories||[]).join(', ')||'—'}</td>
+        <td><span class="badge ${c.isActive?'active':'inactive'}">${c.isActive?'Active':'Inactive'}</span></td>
+        <td><div class="action-btns">
+          <button class="btn-sm btn-edit" onclick="editCat(${JSON.stringify(c).replace(/"/g,'&quot;')})">Edit</button>
+          <button class="btn-sm btn-del" onclick="deleteCat('${c._id}')">Delete</button>
+        </div></td>
+      </tr>`).join('');
+    }
+  } catch(e) {}
+}
+
+function openCatModal(c = null) {
+  document.getElementById('cat-modal-title').textContent = c ? 'Edit Category' : 'Add Category';
+  document.getElementById('cm-id').value = c ? c._id : '';
+  document.getElementById('cm-name').value = c ? c.name : '';
+  document.getElementById('cm-slug').value = c ? c.slug : '';
+  document.getElementById('cm-image').value = c ? c.image||'' : '';
+  document.getElementById('cm-desc').value = c ? c.description||'' : '';
+  document.getElementById('cm-subs').value = c ? (c.subcategories||[]).join(', ') : '';
+  openModal('cat-modal');
+}
+function editCat(c) { openCatModal(c); }
+
+async function saveCat() {
+  const id = document.getElementById('cm-id').value;
+  const data = {
+    name: document.getElementById('cm-name').value,
+    slug: document.getElementById('cm-slug').value,
+    image: document.getElementById('cm-image').value,
+    description: document.getElementById('cm-desc').value,
+    subcategories: document.getElementById('cm-subs').value.split(',').map(s=>s.trim()).filter(Boolean),
+  };
+  if (!data.name || !data.slug) { showToast('⚠ Name and slug required'); return; }
+  try {
+    const url = id ? `${API}/categories/${id}` : `${API}/categories`;
+    const res = await fetch(url, { method: id?'PUT':'POST', headers: authHeaders(), body: JSON.stringify(data) });
+    const json = await res.json();
+    if (json.success) { showToast(id ? '✓ Category updated' : '✓ Category added'); closeModal('cat-modal'); loadAdminCats(); }
+    else showToast('Error: ' + json.message);
+  } catch(e) { showToast('Failed to save'); }
+}
+
+async function deleteCat(id) {
+  if (!confirm('Delete this category?')) return;
+  try {
+    const res = await fetch(`${API}/categories/${id}`, { method:'DELETE', headers: authHeaders() });
+    const json = await res.json();
+    if (json.success) { showToast('✓ Deleted'); loadAdminCats(); }
+  } catch(e) {}
+}
+
+// ── TESTIMONIALS ──
+async function loadAdminTestis() {
+  try {
+    const res = await fetch(`${API}/testimonials?all=true`);
+    const json = await res.json();
+    if (json.success) {
+      const tbody = document.getElementById('testi-tbody');
+      if (!json.data || json.data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted);">No testimonials found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = json.data.map(t => `<tr>
+        <td class="td-text"><strong>${t.name || 'Anonymous'}</strong><br><span style="font-size:12px;color:var(--muted);">${t.countryFlag||''} ${t.country||'—'}</span></td>
+        <td>${'★'.repeat(t.rating || 5)}</td>
+        <td class="td-text" style="font-size:12.5px;color:var(--muted);">${t.text || ''}</td>
+        <td class="td-status"><span class="badge ${t.isActive?'active':'inactive'}">${t.isActive?'Active':'Inactive'}</span></td>
+        <td class="td-actions"><div class="action-btns">
+          <button class="btn-sm btn-edit" onclick="editTesti(${JSON.stringify(t).replace(/"/g,'&quot;')})">Edit</button>
+          <button class="btn-sm btn-del" onclick="deleteTesti('${t._id}')">Delete</button>
+        </div></td>
+      </tr>`).join('');
+    }
+  } catch(e) {}
+}
+
+function openTestiModal(t = null) {
+  document.getElementById('testi-modal-title').textContent = t ? 'Edit Testimonial' : 'Add Testimonial';
+  document.getElementById('tm-id').value = t ? t._id : '';
+  document.getElementById('tm-name').value = t ? t.name : '';
+  document.getElementById('tm-country').value = t ? t.country||'' : '';
+  document.getElementById('tm-flag').value = t ? t.countryFlag||'' : '';
+  document.getElementById('tm-rating').value = t ? t.rating : 5;
+  document.getElementById('tm-text').value = t ? t.text : '';
+  openModal('testi-modal');
+}
+function editTesti(t) { openTestiModal(t); }
+
+async function saveTesti() {
+  const id = document.getElementById('tm-id').value;
+  const data = {
+    name: document.getElementById('tm-name').value,
+    country: document.getElementById('tm-country').value,
+    countryFlag: document.getElementById('tm-flag').value,
+    rating: Number(document.getElementById('tm-rating').value),
+    text: document.getElementById('tm-text').value,
+    initials: document.getElementById('tm-name').value.substring(0,2).toUpperCase(),
+  };
+  if (!data.name || !data.text) { showToast('⚠ Name and text required'); return; }
+  try {
+    const url = id ? `${API}/testimonials/${id}` : `${API}/testimonials`;
+    const res = await fetch(url, { method: id?'PUT':'POST', headers: authHeaders(), body: JSON.stringify(data) });
+    const json = await res.json();
+    if (json.success) { showToast(id ? '✓ Updated' : '✓ Added'); closeModal('testi-modal'); loadAdminTestis(); }
+    else showToast('Error: ' + json.message);
+  } catch(e) { showToast('Failed to save'); }
+}
+
+async function deleteTesti(id) {
+  if (!confirm('Delete this testimonial?')) return;
+  try {
+    const res = await fetch(`${API}/testimonials/${id}`, { method:'DELETE', headers: authHeaders() });
+    const json = await res.json();
+    if (json.success) { showToast('✓ Deleted'); loadAdminTestis(); }
+  } catch(e) {}
+}
+</script>
+</body>
+</html>
